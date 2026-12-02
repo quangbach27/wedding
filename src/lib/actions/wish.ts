@@ -19,7 +19,7 @@ export async function createWish(
   formData: FormData,
 ): Promise<WishState> {
   try {
-    const rateLimit = await checkActionRateLimit("wish", 20, 400);
+    const rateLimit = await checkActionRateLimit("wish", 50, 400);
     if (!rateLimit.ok) {
       return {
         message: `Bạn đã gửi quá nhiều lời chúc. Vui lòng thử lại sau ${rateLimit.retryAfter} giây.`,
@@ -34,6 +34,7 @@ export async function createWish(
   const startedAt = Number(formData.get("startedAt") ?? 0);
   const elapsed = Date.now() - startedAt;
   if (honeypot !== "" || (startedAt > 0 && elapsed >= 0 && elapsed < 3000)) {
+    console.warn("Spam warning. Skips for saving wish");
     return { success: true }; // pretend success so bots don't adapt
   }
 
